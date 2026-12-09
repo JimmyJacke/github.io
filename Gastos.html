@@ -211,6 +211,30 @@
             transition: all var(--transition); color: var(--text-2);
         }
         .btn-export:hover { background: var(--border); }
+        .hidden { display: none !important; }
+        .summary-3 { grid-template-columns: repeat(3, 1fr); }
+        .split-panel { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 20px; box-shadow: var(--shadow); border-left: 4px solid #14b8a6; }
+        .split-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+        .split-row { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; gap: 6px; align-items: center; font-size: 0.8rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
+        .split-row:last-child { border-bottom: none; }
+        .split-row span:not(:first-child) { text-align: right; white-space: nowrap; }
+        .split-head { font-size: 0.68rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.3px; }
+        .split-receber { font-weight: 700; color: #0f766e; }
+        .split-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .split-item { background: var(--bg); border-radius: var(--radius-sm); padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+        .split-label { font-size: 0.66rem; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+        .split-value { font-size: 0.95rem; font-weight: 800; }
+        .split-note { font-size: 0.72rem; color: var(--text-3); margin-top: 8px; }
+        .split-preview { font-size: 0.8rem; color: #0f766e; background: #ccfbf1; border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 14px; }
+        .gasto-split { display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 600; color: #0f766e; background: #ccfbf1; border-radius: 6px; padding: 1px 6px; }
+        .conta-card { background: var(--card); border-radius: var(--radius-sm); padding: 12px 14px; box-shadow: var(--shadow); border-left: 4px solid #14b8a6; }
+        .conta-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+        .conta-desc { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .conta-data { font-size: 0.72rem; color: var(--text-3); white-space: nowrap; }
+        .conta-linhas { display: flex; flex-direction: column; gap: 4px; }
+        .conta-linhas div { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-2); }
+        .conta-linhas strong { color: var(--text); font-weight: 700; }
+        .conta-linhas .conta-receber span, .conta-linhas .conta-receber strong { color: #0f766e; }
         .empty-state { text-align: center; padding: 40px 20px; }
         .empty-state-icon { font-size: 2.5rem; margin-bottom: 10px; }
         .empty-title { font-size: 0.95rem; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
@@ -240,6 +264,11 @@
             .form-row { grid-template-columns: 1fr; }
             .empty-state { padding: 28px 12px; }
             .empty-state-icon { font-size: 2rem; }
+            .split-panel { padding: 10px; }
+            .split-row { font-size: 0.72rem; gap: 4px; grid-template-columns: 0.8fr 1.2fr 1.2fr 1.2fr; }
+            .split-value { font-size: 0.82rem; }
+            .conta-desc { font-size: 0.82rem; }
+            .conta-linhas div { font-size: 0.74rem; }
         }
         @media (min-width: 481px) and (max-width: 1023px) {
             .summary-card { padding: 14px; }
@@ -252,6 +281,7 @@
             .nav-tab { flex: none; padding: 10px 20px; font-size: 0.85rem; }
             .main { padding: 24px; }
             .summary-cards { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+            .summary-3 { grid-template-columns: repeat(3, 1fr); }
             .summary-card { padding: 16px; }
             .sc-value { font-size: 1.2rem; }
             .gasto-card { padding: 16px 20px; gap: 14px; }
@@ -273,6 +303,7 @@
             </div>
             <nav class="nav-tabs">
                 <button class="nav-tab active" data-view="dashboard">Dashboard</button>
+                <button class="nav-tab" data-view="conta">Conta separada</button>
                 <button class="nav-tab" data-view="semanal">Semanal</button>
                 <button class="nav-tab" data-view="mensal">Mensal</button>
                 <button class="nav-tab" data-view="anual">Anual</button>
@@ -288,8 +319,28 @@
                 <div class="summary-card sc-mes"><div class="sc-icon">📅</div><div class="sc-body"><span class="sc-label">Mes</span><span class="sc-value" id="total-mes">R$ 0,00</span></div></div>
                 <div class="summary-card sc-ano"><div class="sc-icon">📆</div><div class="sc-body"><span class="sc-label">Ano</span><span class="sc-value" id="total-ano">R$ 0,00</span></div></div>
             </div>
+            <div class="split-panel">
+                <div class="split-title">🤝 Divisao de gastos</div>
+                <div class="split-table">
+                    <div class="split-row split-head"><span>Periodo</span><span>Dividido</span><span>Sua parte</span><span>A receber</span></div>
+                    <div class="split-row"><span>Hoje</span><span id="dv-total-hoje">R$ 0,00</span><span id="dv-minha-hoje">R$ 0,00</span><span class="split-receber" id="dv-receber-hoje">R$ 0,00</span></div>
+                    <div class="split-row"><span>Semana</span><span id="dv-total-semana">R$ 0,00</span><span id="dv-minha-semana">R$ 0,00</span><span class="split-receber" id="dv-receber-semana">R$ 0,00</span></div>
+                    <div class="split-row"><span>Mes</span><span id="dv-total-mes">R$ 0,00</span><span id="dv-minha-mes">R$ 0,00</span><span class="split-receber" id="dv-receber-mes">R$ 0,00</span></div>
+                    <div class="split-row"><span>Ano</span><span id="dv-total-ano">R$ 0,00</span><span id="dv-minha-ano">R$ 0,00</span><span class="split-receber" id="dv-receber-ano">R$ 0,00</span></div>
+                </div>
+            </div>
             <div class="section-header"><h2>Recentes</h2><button class="btn btn-primary" id="btn-add-gasto">+ Novo</button></div>
             <div id="gastos-recentes" class="gastos-list"></div>
+        </section>
+
+        <section id="view-conta" class="view">
+            <div class="view-header"><button class="btn-nav" id="btn-prev-conta">‹</button><h2 id="conta-title">Mes</h2><button class="btn-nav" id="btn-next-conta">›</button></div>
+            <div class="summary-cards summary-3">
+                <div class="summary-card sc-mes"><div class="sc-body"><span class="sc-label">Dividido</span><span class="sc-value" id="cv-total">R$ 0,00</span></div></div>
+                <div class="summary-card sc-semana"><div class="sc-body"><span class="sc-label">Sua parte</span><span class="sc-value" id="cv-minha">R$ 0,00</span></div></div>
+                <div class="summary-card sc-hoje"><div class="sc-body"><span class="sc-label">A receber</span><span class="sc-value" id="cv-receber">R$ 0,00</span></div></div>
+            </div>
+            <div id="conta-lista" class="gastos-list"></div>
         </section>
 
         <section id="view-semanal" class="view">
@@ -298,6 +349,7 @@
                 <div class="summary-card sc-semana"><div class="sc-body"><span class="sc-label">Total</span><span class="sc-value" id="total-semana-view">R$ 0,00</span></div></div>
                 <div class="summary-card sc-mes"><div class="sc-body"><span class="sc-label">Media/dia</span><span class="sc-value" id="media-diaria-semana">R$ 0,00</span></div></div>
             </div>
+            <div id="semana-divisao"></div>
             <div id="semana-gastos" class="gastos-list"></div>
         </section>
 
@@ -307,6 +359,7 @@
                 <div class="summary-card sc-mes"><div class="sc-body"><span class="sc-label">Total</span><span class="sc-value" id="total-mes-view">R$ 0,00</span></div></div>
                 <div class="summary-card sc-semana"><div class="sc-body"><span class="sc-label">Media/semana</span><span class="sc-value" id="media-semanal-mes">R$ 0,00</span></div></div>
             </div>
+            <div id="mes-divisao"></div>
             <div id="mes-gastos" class="gastos-list"></div>
         </section>
 
@@ -316,6 +369,7 @@
                 <div class="summary-card sc-ano"><div class="sc-body"><span class="sc-label">Total</span><span class="sc-value" id="total-ano-view">R$ 0,00</span></div></div>
                 <div class="summary-card sc-mes"><div class="sc-body"><span class="sc-label">Media/mes</span><span class="sc-value" id="media-mensal-ano">R$ 0,00</span></div></div>
             </div>
+            <div id="ano-divisao"></div>
             <div id="ano-gastos" class="gastos-list"></div>
         </section>
     </main>
@@ -341,6 +395,20 @@
                         <option value="educacao">📚 Educacao</option>
                         <option value="outros">📦 Outros</option>
                     </select>
+                </div>
+                <div class="form-group">
+                    <label for="gasto-dividido">Este gasto sera dividido?</label>
+                    <select id="gasto-dividido">
+                        <option value="nao">Nao, e so meu</option>
+                        <option value="sim">Sim, sera dividido</option>
+                    </select>
+                </div>
+                <div id="split-fields" class="hidden">
+                    <div class="form-group">
+                        <label for="gasto-pessoas">Quantas pessoas dividem (incluindo voce)?</label>
+                        <input type="number" id="gasto-pessoas" min="2" step="1" value="2" placeholder="2">
+                    </div>
+                    <p id="split-preview" class="split-preview"></p>
                 </div>
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" id="btn-cancelar">Cancelar</button>
@@ -369,7 +437,7 @@
     };
 
     const KEY = 'gastos_v1';
-    let currentView = 'dashboard', semanaOff = 0, mesOff = 0, anoOff = 0;
+    let currentView = 'dashboard', semanaOff = 0, mesOff = 0, anoOff = 0, contaOff = 0;
 
     function getData() {
         try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
@@ -403,13 +471,85 @@
         return getPeriod(new Date(y,0,1), new Date(y,11,31,23,59,59));
     }
     function total(g) { return g.reduce((s,x) => s + parseFloat(x.valor||0), 0); }
+    function parte(g) {
+        const v = parseFloat(g.valor||0);
+        if (!g.dividido) return v;
+        return v / (parseInt(g.pessoas, 10) || 2);
+    }
+    function divisao(gastos) {
+        const dv = gastos.filter(x => x.dividido);
+        const t = total(dv), m = dv.reduce((s,x) => s + parte(x), 0);
+        return { q: dv.length, t, m, r: t - m };
+    }
 
     function updateDash() {
         document.getElementById('total-hoje').textContent = fmt(total(getHoje()));
         document.getElementById('total-semana').textContent = fmt(total(getSemana()));
         document.getElementById('total-mes').textContent = fmt(total(getMes()));
         document.getElementById('total-ano').textContent = fmt(total(getAno()));
+        const periodos = { hoje: getHoje(), semana: getSemana(), mes: getMes(), ano: getAno() };
+        Object.entries(periodos).forEach(([k, g]) => {
+            const d = divisao(g);
+            document.getElementById('dv-total-'+k).textContent = fmt(d.t);
+            document.getElementById('dv-minha-'+k).textContent = fmt(d.m);
+            document.getElementById('dv-receber-'+k).textContent = fmt(d.r);
+        });
         renderRecentes();
+    }
+
+    function renderDivisao(id, gastos) {
+        const c = document.getElementById(id), d = divisao(gastos);
+        if (!d.q) { c.innerHTML = ''; return; }
+        c.innerHTML = '<div class="split-panel"><div class="split-title">🤝 Divisao de gastos</div>'
+            + '<div class="split-grid">'
+            + '<div class="split-item"><span class="split-label">Dividido</span><span class="split-value">'+fmt(d.t)+'</span></div>'
+            + '<div class="split-item"><span class="split-label">Sua parte</span><span class="split-value">'+fmt(d.m)+'</span></div>'
+            + '<div class="split-item"><span class="split-label">A receber</span><span class="split-value split-receber">'+fmt(d.r)+'</span></div>'
+            + '</div><p class="split-note">'+d.q+' gasto(s) dividido(s) neste periodo</p></div>';
+    }
+
+    function renderConta() {
+        const g = getMes(contaOff).filter(x => x.dividido), d = divisao(g);
+        const n = new Date(), meses = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        const tgt = new Date(n.getFullYear(), n.getMonth()+contaOff, 1);
+        document.getElementById('conta-title').textContent = meses[tgt.getMonth()]+' '+tgt.getFullYear();
+        document.getElementById('cv-total').textContent = fmt(d.t);
+        document.getElementById('cv-minha').textContent = fmt(d.m);
+        document.getElementById('cv-receber').textContent = fmt(d.r);
+        const c = document.getElementById('conta-lista');
+        if (!g.length) { c.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🤝</div><p class="empty-title">Nenhum gasto dividido neste periodo</p><p class="empty-desc">Ao adicionar um gasto, marque "Sim, sera dividido".</p></div>'; return; }
+        c.innerHTML = g.sort((a,b)=>new Date(b.data)-new Date(a.data)).map(contaCard).join('');
+        bindActions(c);
+    }
+
+    function contaCard(g) {
+        const c = CAT[g.categoria] || CAT.outros, dt = new Date(g.data+'T12:00:00'), p = parte(g);
+        return '<div class="conta-card" data-id="'+g.id+'">'
+            + '<div class="conta-head"><span class="conta-desc">'+c.icon+' '+esc(g.descricao)+'</span><span class="conta-data">'+shortDate(dt)+' · ÷'+g.pessoas+'</span></div>'
+            + '<div class="conta-linhas">'
+            + '<div><span>Total</span><strong>'+fmt(g.valor)+'</strong></div>'
+            + '<div><span>Sua parte</span><strong>'+fmt(p)+'</strong></div>'
+            + '<div><span>Cada outra pessoa deve ('+(g.pessoas-1)+')</span><strong>'+fmt(p)+'</strong></div>'
+            + '<div class="conta-receber"><span>A receber dos outros</span><strong>'+fmt(g.valor - p)+'</strong></div>'
+            + '</div>'
+            + '<div class="gasto-actions" style="justify-content:flex-end;margin-top:8px"><button class="btn-edit" data-action="edit" data-id="'+g.id+'" title="Editar">✎</button><button class="btn-delete" data-action="delete" data-id="'+g.id+'" title="Excluir">✕</button></div>'
+            + '</div>';
+    }
+
+    function isDividido() { return document.getElementById('gasto-dividido').value === 'sim'; }
+    function toggleSplit() {
+        const s = isDividido();
+        document.getElementById('split-fields').classList.toggle('hidden', !s);
+        document.getElementById('gasto-pessoas').required = s;
+        updatePreview();
+    }
+    function updatePreview() {
+        const pv = document.getElementById('split-preview');
+        const v = parseFloat(document.getElementById('gasto-valor').value);
+        const p = parseInt(document.getElementById('gasto-pessoas').value, 10);
+        if (!isDividido() || !(v > 0) || !(p >= 2)) { pv.textContent = ''; return; }
+        const parteV = v / p;
+        pv.textContent = 'Sua parte: '+fmt(parteV)+' · Os outros '+(p-1)+' devem '+fmt(v - parteV)+' a voce';
     }
 
     function renderRecentes() {
@@ -427,6 +567,7 @@
         document.getElementById('semana-title').textContent = shortDate(s)+' - '+shortDate(e);
         document.getElementById('total-semana-view').textContent = fmt(t);
         document.getElementById('media-diaria-semana').textContent = fmt(m);
+        renderDivisao('semana-divisao', g);
         renderGrouped('semana-gastos', g);
     }
 
@@ -437,6 +578,7 @@
         document.getElementById('mes-title').textContent = meses[tgt.getMonth()]+' '+tgt.getFullYear();
         document.getElementById('total-mes-view').textContent = fmt(t);
         document.getElementById('media-semanal-mes').textContent = fmt(t/4);
+        renderDivisao('mes-divisao', g);
         renderGrouped('mes-gastos', g);
     }
 
@@ -445,6 +587,7 @@
         document.getElementById('ano-title').textContent = 'Ano '+y;
         document.getElementById('total-ano-view').textContent = fmt(t);
         document.getElementById('media-mensal-ano').textContent = fmt(t/12);
+        renderDivisao('ano-divisao', g);
         renderGrouped('ano-gastos', g);
     }
 
@@ -464,7 +607,8 @@
 
     function card(g) {
         const c = CAT[g.categoria] || CAT.outros;
-        return '<div class="gasto-card" data-id="'+g.id+'"><div class="gasto-icon '+g.categoria+'">'+c.icon+'</div><div class="gasto-info"><div class="gasto-descricao">'+esc(g.descricao)+'</div><div class="gasto-meta">'+c.label+'</div></div><div class="gasto-valor">'+fmt(g.valor)+'</div><div class="gasto-actions"><button class="btn-edit" data-action="edit" data-id="'+g.id+'" title="Editar">✎</button><button class="btn-delete" data-action="delete" data-id="'+g.id+'" title="Excluir">✕</button></div></div>';
+        const split = g.dividido ? '<span class="gasto-split">÷'+g.pessoas+' pessoas · sua parte '+fmt(parte(g))+'</span>' : '';
+        return '<div class="gasto-card" data-id="'+g.id+'"><div class="gasto-icon '+g.categoria+'">'+c.icon+'</div><div class="gasto-info"><div class="gasto-descricao">'+esc(g.descricao)+'</div><div class="gasto-meta">'+c.label+'</div>'+split+'</div><div class="gasto-valor">'+fmt(g.valor)+'</div><div class="gasto-actions"><button class="btn-edit" data-action="edit" data-id="'+g.id+'" title="Editar">✎</button><button class="btn-delete" data-action="delete" data-id="'+g.id+'" title="Excluir">✕</button></div></div>';
     }
 
     function bindActions(c) {
@@ -479,8 +623,9 @@
 
     function openModal(g) {
         const m = document.getElementById('modal-gasto'), t = document.getElementById('modal-title');
-        if (g) { t.textContent='Editar Gasto'; document.getElementById('gasto-id').value=g.id; document.getElementById('gasto-descricao').value=g.descricao; document.getElementById('gasto-valor').value=g.valor; document.getElementById('gasto-data').value=g.data; document.getElementById('gasto-categoria').value=g.categoria; }
+        if (g) { t.textContent='Editar Gasto'; document.getElementById('gasto-id').value=g.id; document.getElementById('gasto-descricao').value=g.descricao; document.getElementById('gasto-valor').value=g.valor; document.getElementById('gasto-data').value=g.data; document.getElementById('gasto-categoria').value=g.categoria; document.getElementById('gasto-dividido').value=g.dividido?'sim':'nao'; document.getElementById('gasto-pessoas').value=g.dividido?g.pessoas:2; }
         else { t.textContent='Novo Gasto'; document.getElementById('form-gasto').reset(); document.getElementById('gasto-id').value=''; document.getElementById('gasto-data').valueAsDate=new Date(); }
+        toggleSplit();
         m.classList.add('active');
         setTimeout(()=>document.getElementById('gasto-descricao').focus(), 100);
     }
@@ -493,7 +638,9 @@
             descricao: document.getElementById('gasto-descricao').value.trim(),
             valor: parseFloat(document.getElementById('gasto-valor').value),
             data: document.getElementById('gasto-data').value,
-            categoria: document.getElementById('gasto-categoria').value
+            categoria: document.getElementById('gasto-categoria').value,
+            dividido: isDividido(),
+            pessoas: isDividido() ? parseInt(document.getElementById('gasto-pessoas').value, 10) : 1
         };
         const data = getData();
         if (id) { const i = data.findIndex(x=>x.id===id); if(i!==-1) data[i] = {...data[i], ...g}; }
@@ -509,6 +656,7 @@
         if(currentView==='dashboard') updateDash();
         else if(currentView==='semanal') renderSemana();
         else if(currentView==='mensal') renderMes();
+        else if(currentView==='conta') renderConta();
         else renderAno();
     }
 
@@ -522,7 +670,7 @@
     }
 
     function expTXT() {
-        const gastos = currentView==='semanal'?getSemana(semanaOff):currentView==='mensal'?getMes(mesOff):currentView==='anual'?getAno(anoOff):getData();
+        const gastos = currentView==='semanal'?getSemana(semanaOff):currentView==='mensal'?getMes(mesOff):currentView==='anual'?getAno(anoOff):currentView==='conta'?getMes(contaOff).filter(g=>g.dividido):getData();
         gastos.sort((a,b)=>new Date(a.data)-new Date(b.data));
         const t = total(gastos), now = new Date(), w=70, rep=(c,n)=>c.repeat(n), p=(s,n)=>String(s).padEnd(n), ps=(s,n)=>String(s).padStart(n);
         let c = '\n  ╔'+rep('═',w)+'╗\n  ║'+rep(' ',w)+'║\n';
@@ -569,11 +717,14 @@
     }
 
     function expCSV() {
-        const gastos = currentView==='semanal'?getSemana(semanaOff):currentView==='mensal'?getMes(mesOff):currentView==='anual'?getAno(anoOff):getData();
+        const gastos = currentView==='semanal'?getSemana(semanaOff):currentView==='mensal'?getMes(mesOff):currentView==='anual'?getAno(anoOff):currentView==='conta'?getMes(contaOff).filter(g=>g.dividido):getData();
         gastos.sort((a,b)=>new Date(a.data)-new Date(b.data));
-        let csv = '\uFEFFData;Descricao;Categoria;Valor\n';
-        gastos.forEach(g => { csv += g.data+';'+g.descricao+';'+(CAT[g.categoria]||CAT.outros).label+';'+parseFloat(g.valor).toFixed(2).replace('.',',')+'\n'; });
+        let csv = '\uFEFFData;Descricao;Categoria;Valor;Dividido;Sua parte\n';
+        gastos.forEach(g => { csv += g.data+';'+g.descricao+';'+(CAT[g.categoria]||CAT.outros).label+';'+parseFloat(g.valor).toFixed(2).replace('.',',')+';'+(g.dividido?'Sim ('+g.pessoas+' pessoas)':'Nao')+';'+parte(g).toFixed(2).replace('.',',')+'\n'; });
+        const d = divisao(gastos);
         csv += '\n;;TOTAL;'+total(gastos).toFixed(2).replace('.',',')+'\n';
+        csv += ';;SUA PARTE;'+d.m.toFixed(2).replace('.',',')+'\n';
+        csv += ';;A RECEBER;'+d.r.toFixed(2).replace('.',',')+'\n';
         csv += '\nGerado em;'+new Date().toLocaleString('pt-BR')+'\n';
         dl(csv,'gastos.csv','text/csv;charset=utf-8');
     }
@@ -601,6 +752,12 @@
     document.getElementById('btn-export-txt').addEventListener('click',expTXT);
     document.getElementById('btn-export-excel').addEventListener('click',expCSV);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+    document.getElementById('btn-prev-conta').addEventListener('click',()=>{contaOff--;renderConta();});
+    document.getElementById('btn-next-conta').addEventListener('click',()=>{contaOff++;renderConta();});
+    document.getElementById('gasto-dividido').addEventListener('change',toggleSplit);
+    document.getElementById('gasto-pessoas').addEventListener('input',updatePreview);
+    document.getElementById('gasto-valor').addEventListener('input',updatePreview);
 
     document.getElementById('gasto-data').valueAsDate = new Date();
     updateDash();
