@@ -913,6 +913,32 @@ textarea#sync-colar {
 }
 .qr-item figcaption { font-size: 0.8rem; font-weight: 700; color: var(--text-2); margin-top: 6px; }
 .qr-svg svg { width: 100%; height: auto; display: block; }
+
+.qr-viewer { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+.qr-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.qr-nav .btn { flex: 0 0 auto; padding: 10px 12px; font-size: 0.85rem; }
+.qr-nav .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.qr-contador { font-weight: 700; font-size: 1rem; color: var(--text); white-space: nowrap; }
+
+.qr-solo {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+.sync-detalhes { margin: 12px 0; font-size: 0.85rem; color: var(--text-2); }
+.sync-detalhes summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.sync-detalhes .form-group { margin: 8px 0; }
 .qr-aviso { grid-column: 1 / -1; }
 
 .relatorio { padding: 16px 20px; max-height: 60vh; overflow-y: auto; }
@@ -1522,7 +1548,7 @@ textarea#sync-colar {
                         </div>
                     </div>
                     <button class="btn btn-primary btn-block" id="btn-gerar-qr">Gerar QR Codes</button>
-                    <div id="sync-saida" class="qr-grid"></div>
+                    <div id="sync-saida"></div>
                 </div>
 
                 <div class="sync-section hidden" id="sync-receber">
@@ -1537,12 +1563,14 @@ textarea#sync-colar {
                     </div>
                     <video id="sync-video" class="sync-video hidden" playsinline muted></video>
                     <canvas id="sync-canvas" class="hidden"></canvas>
-                    <div class="form-group">
-                        <label for="sync-colar">Ou cole o texto do QR (uma linha por QR)</label>
-                        <textarea id="sync-colar" rows="3" placeholder="CG:..."></textarea>
-                    </div>
+                    <details class="sync-detalhes">
+                        <summary>Nao consegue usar a camera? Cole o texto do QR</summary>
+                        <div class="form-group">
+                            <textarea id="sync-colar" rows="3" placeholder="CG:..."></textarea>
+                        </div>
+                        <button class="btn btn-secondary btn-block" id="btn-colar">Adicionar texto colado</button>
+                    </details>
                     <div class="sync-acoes">
-                        <button class="btn btn-secondary" id="btn-colar">Adicionar texto colado</button>
                         <button class="btn btn-secondary" id="btn-recomecar">Recomecar</button>
                     </div>
                     <p id="sync-progresso" class="sync-progresso">Nenhum QR recebido ainda.</p>
@@ -14773,6 +14801,10 @@ const App = {
             t.addEventListener('click', () => this.setSyncTab(t.dataset.tab));
         });
         document.getElementById('btn-gerar-qr').addEventListener('click', () => this.gerarQr());
+        document.getElementById('sync-saida').addEventListener('click', (e) => {
+            if (e.target.closest('#qr-prev')) this.mostrarQr(this.sync.qrIndex - 1);
+            if (e.target.closest('#qr-next')) this.mostrarQr(this.sync.qrIndex + 1);
+        });
         document.getElementById('btn-iniciar-camera').addEventListener('click', () => this.iniciarCamera());
         document.getElementById('btn-parar-camera').addEventListener('click', () => this.pararCamera());
         document.getElementById('btn-colar').addEventListener('click', () => this.colarTexto());
@@ -15490,19 +15522,38 @@ const App = {
 
         const texto = await Sync.codificar(payload, senha);
         const blocos = Sync.dividirEmBlocos(texto);
-        const saida = document.getElementById('sync-saida');
-        saida.innerHTML = blocos.map((bloco, i) => {
+        this.sync.svgsEnvio = blocos.map(bloco => {
             const qr = qrcode(0, 'M');
             qr.addData(bloco);
             qr.make();
-            return `<figure class="qr-item"><div class="qr-svg">${qr.createSvgTag(4, 4)}</div><figcaption>${i + 1} de ${blocos.length}</figcaption></figure>`;
-        }).join('') + `<p class="hint qr-aviso">Escaneie ${blocos.length === 1 ? 'o QR Code' : `os ${blocos.length} QR Codes`} no outro aparelho, em qualquer ordem, com a mesma senha.</p>`;
+            return qr.createSvgTag(4, 4);
+        });
+        this.mostrarQr(0);
 
         try {
             Storage.setConfig({ ultimoEnvio: payload.geradoEm });
         } catch (e) {
             alert(e.message);
         }
+    },
+
+    mostrarQr(i) {
+        const svgs = this.sync.svgsEnvio;
+        const n = svgs.length;
+        this.sync.qrIndex = i;
+        const aviso = n === 1
+            ? 'Mostre este QR Code ao outro aparelho e use a mesma senha.'
+            : 'Mostre este QR Code ao outro aparelho e avance para o proximo. Pode ser em qualquer ordem.';
+        document.getElementById('sync-saida').innerHTML = `
+            <div class="qr-viewer">
+                <div class="qr-nav">
+                    <button type="button" class="btn btn-secondary" id="qr-prev" ${i === 0 ? 'disabled' : ''}>‹ Anterior</button>
+                    <span class="qr-contador">${i + 1} de ${n}</span>
+                    <button type="button" class="btn btn-secondary" id="qr-next" ${i === n - 1 ? 'disabled' : ''}>Proximo ›</button>
+                </div>
+                <div class="qr-solo"><div class="qr-svg">${svgs[i]}</div></div>
+                <p class="hint qr-aviso">${aviso}</p>
+            </div>`;
     },
 
     async iniciarCamera() {
